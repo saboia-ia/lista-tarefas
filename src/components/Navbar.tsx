@@ -1,8 +1,9 @@
 import React, { useState } from 'react'
-import { CheckSquare, BarChart3, Calendar, LogOut, Menu, X, Sun, Moon, User } from 'lucide-react'
+import { BarChart3, Calendar, LogOut, Menu, X, Sun, Moon, User } from 'lucide-react'
 import type { ActiveTab } from '../types/task'
 import { useAuth } from '../contexts/AuthContext'
 import { useTheme } from '../contexts/ThemeContext'
+import logoImg from '../assets/logo.jpg'
 
 interface NavbarProps {
   activeTab: ActiveTab
@@ -17,7 +18,7 @@ export const Navbar: React.FC<NavbarProps> = ({ activeTab, onTabChange, taskCoun
   const [showExitModal, setShowExitModal] = useState(false)
 
   const navItems: { label: ActiveTab; icon: React.ReactNode; badge?: number }[] = [
-    { label: 'Tarefas', icon: <CheckSquare className="w-5 h-5" />, badge: taskCount.pending },
+    { label: 'Tarefas', icon: <span className="w-5 h-5 flex items-center justify-center font-bold text-base">✓</span>, badge: taskCount.pending },
     { label: 'Análises', icon: <BarChart3 className="w-5 h-5" /> },
     { label: 'Calendário', icon: <Calendar className="w-5 h-5" /> },
   ]
@@ -37,9 +38,11 @@ export const Navbar: React.FC<NavbarProps> = ({ activeTab, onTabChange, taskCoun
           <div className="flex items-center justify-between h-16">
             {/* Logo / Brand */}
             <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-xl bg-blue-600 flex items-center justify-center text-white shadow-md shadow-blue-500/20">
-                <CheckSquare className="w-6 h-6" />
-              </div>
+              <img
+                src={logoImg}
+                alt="TaskFlow Logo"
+                className="w-10 h-10 rounded-xl shadow-md object-cover"
+              />
               <div>
                 <span className="text-lg font-bold tracking-tight text-slate-900 dark:text-white block leading-tight">
                   TaskFlow

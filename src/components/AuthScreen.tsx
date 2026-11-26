@@ -1,7 +1,8 @@
 import React, { useState } from 'react'
-import { CheckSquare, Mail, Lock, User, ArrowRight, AlertCircle, CheckCircle, Sun, Moon } from 'lucide-react'
+import { Mail, Lock, User, ArrowRight, AlertCircle, CheckCircle, Sun, Moon } from 'lucide-react'
 import { supabase } from '../services/supabaseClient'
 import { useTheme } from '../contexts/ThemeContext'
+import logoImg from '../assets/logo.jpg'
 
 type AuthMode = 'login' | 'signup' | 'forgot'
 
@@ -87,9 +88,11 @@ export const AuthScreen: React.FC = () => {
       <div className="w-full max-w-md bg-white dark:bg-slate-900 rounded-3xl p-6 sm:p-8 shadow-xl border border-slate-200/80 dark:border-slate-800 transition-colors">
         {/* Cabeçalho do Card */}
         <div className="text-center mb-8">
-          <div className="w-12 h-12 rounded-2xl bg-blue-600 flex items-center justify-center text-white mx-auto mb-3 shadow-lg shadow-blue-500/25">
-            <CheckSquare className="w-7 h-7" />
-          </div>
+          <img
+            src={logoImg}
+            alt="TaskFlow Logo"
+            className="w-16 h-16 rounded-2xl shadow-lg shadow-blue-500/25 mx-auto mb-3 object-cover"
+          />
           <h1 className="text-2xl font-extrabold tracking-tight text-slate-900 dark:text-white">
             {mode === 'login' && 'Bem-vindo de volta'}
             {mode === 'signup' && 'Criar sua conta'}

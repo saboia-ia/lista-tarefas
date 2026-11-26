@@ -1,5 +1,9 @@
 # 📋 TaskFlow - Aplicativo de Gestão de Tarefas & Produtividade
 
+<p align="center">
+  <img src="public/logo.jpg" alt="TaskFlow Logo" width="120" style="border-radius: 24px;" />
+</p>
+
 ![React](https://img.shields.io/badge/React-19-blue?style=for-the-badge&logo=react)
 ![TypeScript](https://img.shields.io/badge/TypeScript-5-blue?style=for-the-badge&logo=typescript)
 ![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-v4-38B2AC?style=for-the-badge&logo=tailwind-css)
