@@ -60,6 +60,8 @@ export const AuthScreen: React.FC = () => {
           setErrorMsg('E-mail ainda não confirmado. Verifique sua caixa de entrada ou spam para confirmar a conta.')
         } else if (err.message.includes('Invalid login credentials')) {
           setErrorMsg('E-mail ou senha incorretos. Verifique suas credenciais e tente novamente.')
+        } else if (err.message.includes('email rate limit exceeded') || err.message.includes('rate limit')) {
+          setErrorMsg('Limite de envio de e-mails do Supabase atingido (máx. 3 por hora no plano gratuito). Desative a confirmação de e-mail no painel do Supabase ou aguarde alguns minutos.')
         } else if (err.message.includes('User already registered')) {
           setErrorMsg('Este e-mail já está cadastrado. Alterne para a aba de login.')
         } else {

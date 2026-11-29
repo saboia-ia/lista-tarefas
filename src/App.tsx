@@ -189,7 +189,7 @@ export function App() {
                         <button
                           key={status}
                           onClick={() => setFilterStatus(status)}
-                          className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all cursor-pointer ${
+                          className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold cursor-pointer outline-none focus:outline-none focus:ring-0 select-none ${
                             isActive
                               ? 'bg-white dark:bg-slate-900 text-slate-900 dark:text-white shadow-xs'
                               : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'

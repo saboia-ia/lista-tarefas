@@ -53,24 +53,31 @@ export const Navbar: React.FC<NavbarProps> = ({ activeTab, onTabChange, taskCoun
               </div>
             </div>
 
-            {/* Desktop Navigation */}
-            <nav className="hidden md:flex items-center gap-1.5" aria-label="Navegação principal">
+            {/* Desktop Navigation em formato de pílula única */}
+            <nav className="hidden md:flex items-center p-1 bg-slate-100 dark:bg-slate-800/80 rounded-2xl gap-1 border border-slate-200/50 dark:border-slate-700/50" aria-label="Navegação principal">
               {navItems.map((item) => {
                 const isActive = activeTab === item.label
                 return (
                   <button
                     key={item.label}
+                    type="button"
                     onClick={() => onTabChange(item.label)}
-                    className={`flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium transition-all cursor-pointer ${
+                    className={`flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-semibold cursor-pointer outline-none border-none select-none transition-colors duration-100 ${
                       isActive
-                        ? 'bg-blue-50 dark:bg-blue-950/60 text-blue-700 dark:text-blue-300 border border-blue-100 dark:border-blue-900 font-semibold'
-                        : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800'
+                        ? 'bg-blue-600 text-white shadow-sm'
+                        : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-slate-200/50 dark:hover:bg-slate-700/50'
                     }`}
                   >
                     {item.icon}
                     <span>{item.label}</span>
                     {typeof item.badge === 'number' && item.badge > 0 && (
-                      <span className="ml-1 px-1.5 py-0.5 text-xs rounded-full bg-blue-100 dark:bg-blue-900 text-blue-700 dark:text-blue-300 font-bold">
+                      <span
+                        className={`ml-1 px-1.5 py-0.5 text-xs rounded-full font-bold ${
+                          isActive
+                            ? 'bg-white/20 text-white'
+                            : 'bg-blue-100 dark:bg-blue-900/80 text-blue-700 dark:text-blue-300'
+                        }`}
+                      >
                         {item.badge}
                       </span>
                     )}
