@@ -1,6 +1,6 @@
 import { useState, useEffect, useMemo, useCallback } from 'react'
-import { Plus, Search, CheckCircle2, ListFilter, AlertCircle } from 'lucide-react'
-import type { Task, FilterStatus, ActiveTab, TaskCategory } from './types/task'
+import { Plus, Search, CheckCircle2, ListFilter, AlertCircle, Flag } from 'lucide-react'
+import type { Task, FilterStatus, ActiveTab, TaskCategory, TaskPriority } from './types/task'
 import { taskService } from './services/taskService'
 import { useAuth } from './contexts/AuthContext'
 import { Navbar } from './components/Navbar'
@@ -16,6 +16,7 @@ export function App() {
   const [activeTab, setActiveTab] = useState<ActiveTab>('Tarefas')
   const [filterStatus, setFilterStatus] = useState<FilterStatus>('Todas')
   const [categoryFilter, setCategoryFilter] = useState<TaskCategory | 'Todas'>('Todas')
+  const [priorityFilter, setPriorityFilter] = useState<TaskPriority | 'Todas'>('Todas')
   const [searchTerm, setSearchTerm] = useState('')
   const [isModalOpen, setIsModalOpen] = useState(false)
   const [taskToEdit, setTaskToEdit] = useState<Task | null>(null)
@@ -95,6 +96,7 @@ export function App() {
       if (filterStatus === 'Concluídas' && !task.completed) return false
 
       if (categoryFilter !== 'Todas' && task.category !== categoryFilter) return false
+      if (priorityFilter !== 'Todas' && task.priority !== priorityFilter) return false
 
       if (searchTerm.trim()) {
         const search = searchTerm.toLowerCase()
@@ -105,7 +107,7 @@ export function App() {
 
       return true
     })
-  }, [tasks, filterStatus, categoryFilter, searchTerm])
+  }, [tasks, filterStatus, categoryFilter, priorityFilter, searchTerm])
 
   // Se a verificação de autenticação estiver ocorrendo
   if (authLoading) {
@@ -133,6 +135,19 @@ export function App() {
     { status: 'Pendentes', count: pendingCount },
     { status: 'Concluídas', count: completedCount },
   ]
+
+  const hasActiveFilters =
+    filterStatus !== 'Todas' ||
+    categoryFilter !== 'Todas' ||
+    priorityFilter !== 'Todas' ||
+    searchTerm.trim().length > 0
+
+  const clearFilters = () => {
+    setFilterStatus('Todas')
+    setCategoryFilter('Todas')
+    setPriorityFilter('Todas')
+    setSearchTerm('')
+  }
 
   return (
     <div className="min-h-screen bg-slate-50 dark:bg-slate-950 flex flex-col font-sans text-slate-900 dark:text-slate-100 transition-colors duration-200">
@@ -180,62 +195,82 @@ export function App() {
                 </div>
 
                 {/* Barra de Filtros e Busca */}
-                <div className="bg-white dark:bg-slate-900 p-4 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-xs space-y-3 sm:space-y-0 sm:flex sm:items-center sm:justify-between sm:gap-4 transition-colors">
-                  {/* Abas de Status: Todas, Pendentes, Concluídas com contadores */}
-                  <div className="flex items-center p-1 bg-slate-100 dark:bg-slate-800 rounded-xl gap-1">
-                    {filterButtons.map(({ status, count }) => {
-                      const isActive = filterStatus === status
-                      return (
-                        <button
-                          key={status}
-                          onClick={() => setFilterStatus(status)}
-                          className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold cursor-pointer outline-none focus:outline-none focus:ring-0 select-none ${
-                            isActive
-                              ? 'bg-white dark:bg-slate-900 text-slate-900 dark:text-white shadow-xs'
-                              : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
-                          }`}
-                        >
-                          <span>{status}</span>
-                          <span
-                            className={`px-1.5 py-0.2 rounded-full text-[11px] font-bold ${
+                <div className="bg-white dark:bg-slate-900 p-4 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-xs space-y-3 transition-colors">
+                  <div className="space-y-3 sm:space-y-0 sm:flex sm:items-center sm:justify-between sm:gap-4">
+                    {/* Abas de Status: Todas, Pendentes, Concluídas com contadores */}
+                    <div className="flex items-center p-1 bg-slate-100 dark:bg-slate-800 rounded-xl gap-1">
+                      {filterButtons.map(({ status, count }) => {
+                        const isActive = filterStatus === status
+                        return (
+                          <button
+                            key={status}
+                            type="button"
+                            onClick={() => setFilterStatus(status)}
+                            className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold cursor-pointer outline-none focus:outline-none focus:ring-0 select-none ${
                               isActive
-                                ? 'bg-blue-100 dark:bg-blue-900/60 text-blue-700 dark:text-blue-300'
-                                : 'bg-slate-200/80 dark:bg-slate-700 text-slate-600 dark:text-slate-300'
+                                ? 'bg-white dark:bg-slate-900 text-slate-900 dark:text-white shadow-xs'
+                                : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
                             }`}
                           >
-                            {count}
-                          </span>
-                        </button>
-                      )
-                    })}
-                  </div>
-
-                  {/* Campo de Busca & Filtro de Categoria */}
-                  <div className="flex flex-wrap items-center gap-2.5">
-                    <div className="relative flex-1 sm:w-60">
-                      <Search className="w-4 h-4 text-slate-400 absolute left-3 top-2.5 pointer-events-none" />
-                      <input
-                        type="text"
-                        placeholder="Buscar tarefas..."
-                        value={searchTerm}
-                        onChange={(e) => setSearchTerm(e.target.value)}
-                        className="w-full pl-9 pr-3 py-1.5 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-sm placeholder:text-slate-400 dark:placeholder:text-slate-500 text-slate-900 dark:text-white focus:bg-white dark:focus:bg-slate-800 focus:outline-hidden focus:ring-2 focus:ring-blue-500"
-                      />
+                            <span>{status}</span>
+                            <span
+                              className={`px-1.5 py-0.2 rounded-full text-[11px] font-bold ${
+                                isActive
+                                  ? 'bg-blue-100 dark:bg-blue-900/60 text-blue-700 dark:text-blue-300'
+                                  : 'bg-slate-200/80 dark:bg-slate-700 text-slate-600 dark:text-slate-300'
+                              }`}
+                            >
+                              {count}
+                            </span>
+                          </button>
+                        )
+                      })}
                     </div>
 
-                    <div className="flex items-center gap-1.5 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-2.5 py-1.5">
-                      <ListFilter className="w-4 h-4 text-slate-400" />
-                      <select
-                        value={categoryFilter}
-                        onChange={(e) => setCategoryFilter(e.target.value as TaskCategory | 'Todas')}
-                        className="bg-transparent text-xs font-semibold text-slate-700 dark:text-slate-300 focus:outline-hidden cursor-pointer"
-                      >
-                        <option value="Todas" className="bg-white dark:bg-slate-900">Todas Categorias</option>
-                        <option value="Trabalho" className="bg-white dark:bg-slate-900">Trabalho</option>
-                        <option value="Pessoal" className="bg-white dark:bg-slate-900">Pessoal</option>
-                        <option value="Estudos" className="bg-white dark:bg-slate-900">Estudos</option>
-                        <option value="Outros" className="bg-white dark:bg-slate-900">Outros</option>
-                      </select>
+                    {/* Campo de Busca & Filtro de Categoria */}
+                    <div className="flex flex-wrap items-center gap-2.5">
+                      <div className="relative flex-1 sm:w-60">
+                        <Search className="w-4 h-4 text-slate-400 absolute left-3 top-2.5 pointer-events-none" />
+                        <input
+                          type="text"
+                          placeholder="Buscar tarefas..."
+                          value={searchTerm}
+                          onChange={(e) => setSearchTerm(e.target.value)}
+                          aria-label="Buscar tarefas"
+                          className="w-full pl-9 pr-3 py-1.5 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-sm placeholder:text-slate-400 dark:placeholder:text-slate-500 text-slate-900 dark:text-white focus:bg-white dark:focus:bg-slate-800 focus:outline-hidden focus:ring-2 focus:ring-blue-500"
+                        />
+                      </div>
+
+                      <div className="flex items-center gap-1.5 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-2.5 py-1.5">
+                        <ListFilter className="w-4 h-4 text-slate-400" />
+                        <select
+                          value={categoryFilter}
+                          onChange={(e) => setCategoryFilter(e.target.value as TaskCategory | 'Todas')}
+                          aria-label="Filtrar por categoria"
+                          className="bg-transparent text-xs font-semibold text-slate-700 dark:text-slate-300 focus:outline-hidden cursor-pointer"
+                        >
+                          <option value="Todas" className="bg-white dark:bg-slate-900">Todas Categorias</option>
+                          <option value="Trabalho" className="bg-white dark:bg-slate-900">Trabalho</option>
+                          <option value="Pessoal" className="bg-white dark:bg-slate-900">Pessoal</option>
+                          <option value="Estudos" className="bg-white dark:bg-slate-900">Estudos</option>
+                          <option value="Outros" className="bg-white dark:bg-slate-900">Outros</option>
+                        </select>
+                      </div>
+
+                      <div className="flex items-center gap-1.5 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-2.5 py-1.5">
+                        <Flag className="w-4 h-4 text-slate-400" />
+                        <select
+                          value={priorityFilter}
+                          onChange={(e) => setPriorityFilter(e.target.value as TaskPriority | 'Todas')}
+                          aria-label="Filtrar por prioridade"
+                          className="bg-transparent text-xs font-semibold text-slate-700 dark:text-slate-300 focus:outline-hidden cursor-pointer"
+                        >
+                          <option value="Todas" className="bg-white dark:bg-slate-900">Todas Prioridades</option>
+                          <option value="Alta" className="bg-white dark:bg-slate-900">Alta</option>
+                          <option value="Média" className="bg-white dark:bg-slate-900">Média</option>
+                          <option value="Baixa" className="bg-white dark:bg-slate-900">Baixa</option>
+                        </select>
+                      </div>
                     </div>
                   </div>
                 </div>
@@ -248,11 +283,11 @@ export function App() {
                     </div>
                     <h3 className="text-lg font-bold text-slate-800 dark:text-slate-200">Nenhuma tarefa encontrada</h3>
                     <p className="text-sm text-slate-500 dark:text-slate-400 mt-1 max-w-sm mx-auto">
-                      {searchTerm
-                        ? 'Não encontramos tarefas correspondentes aos termos pesquisados.'
+                      {hasActiveFilters && tasks.length > 0
+                        ? 'Nenhuma tarefa corresponde aos filtros selecionados no momento.'
                         : 'Você ainda não possui nenhuma tarefa criada neste perfil.'}
                     </p>
-                    {tasks.length === 0 && (
+                    {tasks.length === 0 ? (
                       <button
                         onClick={() => {
                           setTaskToEdit(null)
@@ -263,6 +298,16 @@ export function App() {
                         <Plus className="w-4 h-4" />
                         Criar primeira tarefa
                       </button>
+                    ) : (
+                      hasActiveFilters && (
+                        <button
+                          type="button"
+                          onClick={clearFilters}
+                          className="mt-4 inline-flex items-center gap-2 px-4 py-2 bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 rounded-xl text-sm font-semibold hover:bg-slate-200 dark:hover:bg-slate-700 transition-colors cursor-pointer"
+                        >
+                          Limpar filtros
+                        </button>
+                      )
                     )}
                   </div>
                 ) : (
