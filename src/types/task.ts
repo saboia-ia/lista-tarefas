@@ -9,6 +9,7 @@ export interface Task {
   category: TaskCategory
   priority: TaskPriority
   dueDate: string // Formato YYYY-MM-DD
+  dueTime?: string // Formato HH:MM
   completed: boolean
   createdAt: string
 }

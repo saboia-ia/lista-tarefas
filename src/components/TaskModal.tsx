@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react'
-import { X, Calendar, AlertCircle } from 'lucide-react'
+import { X, Calendar, Clock, AlertCircle } from 'lucide-react'
 import type { Task, TaskCategory, TaskPriority } from '../types/task'
 
 interface TaskModalProps {
@@ -18,6 +18,7 @@ export const TaskModal: React.FC<TaskModalProps> = ({ isOpen, onClose, onSave, t
   const [category, setCategory] = useState<TaskCategory>('Trabalho')
   const [priority, setPriority] = useState<TaskPriority>('Média')
   const [dueDate, setDueDate] = useState('')
+  const [dueTime, setDueTime] = useState('')
   const [error, setError] = useState('')
 
   useEffect(() => {
@@ -27,6 +28,7 @@ export const TaskModal: React.FC<TaskModalProps> = ({ isOpen, onClose, onSave, t
       setCategory(taskToEdit.category)
       setPriority(taskToEdit.priority)
       setDueDate(taskToEdit.dueDate || '')
+      setDueTime(taskToEdit.dueTime || '')
     } else {
       const today = new Date().toISOString().split('T')[0]
       setTitle('')
@@ -34,6 +36,7 @@ export const TaskModal: React.FC<TaskModalProps> = ({ isOpen, onClose, onSave, t
       setCategory('Trabalho')
       setPriority('Média')
       setDueDate(today)
+      setDueTime('')
     }
     setError('')
   }, [taskToEdit, isOpen])
@@ -52,6 +55,7 @@ export const TaskModal: React.FC<TaskModalProps> = ({ isOpen, onClose, onSave, t
       category,
       priority,
       dueDate: dueDate || new Date().toISOString().split('T')[0],
+      dueTime: dueTime || undefined,
     })
     onClose()
   }
@@ -155,20 +159,38 @@ export const TaskModal: React.FC<TaskModalProps> = ({ isOpen, onClose, onSave, t
             </div>
           </div>
 
-          {/* Data de Vencimento */}
-          <div>
-            <label htmlFor="task-date" className="block text-xs font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wider mb-1.5">
-              Data de Conclusão
-            </label>
-            <div className="relative">
-              <input
-                id="task-date"
-                type="date"
-                value={dueDate}
-                onChange={(e) => setDueDate(e.target.value)}
-                className="w-full pl-10 pr-4 py-2.5 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-slate-900 dark:text-white focus:bg-white dark:focus:bg-slate-800 focus:outline-hidden focus:ring-2 focus:ring-blue-500 text-sm cursor-pointer"
-              />
-              <Calendar className="w-4 h-4 text-slate-400 absolute left-3.5 top-3 pointer-events-none" />
+          {/* Data e Horário de Vencimento */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label htmlFor="task-date" className="block text-xs font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wider mb-1.5">
+                Data de Conclusão
+              </label>
+              <div className="relative">
+                <input
+                  id="task-date"
+                  type="date"
+                  value={dueDate}
+                  onChange={(e) => setDueDate(e.target.value)}
+                  className="w-full pl-10 pr-4 py-2.5 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-slate-900 dark:text-white focus:bg-white dark:focus:bg-slate-800 focus:outline-hidden focus:ring-2 focus:ring-blue-500 text-sm cursor-pointer"
+                />
+                <Calendar className="w-4 h-4 text-slate-400 absolute left-3.5 top-3 pointer-events-none" />
+              </div>
+            </div>
+
+            <div>
+              <label htmlFor="task-time" className="block text-xs font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wider mb-1.5">
+                Horário (opcional)
+              </label>
+              <div className="relative">
+                <input
+                  id="task-time"
+                  type="time"
+                  value={dueTime}
+                  onChange={(e) => setDueTime(e.target.value)}
+                  className="w-full pl-10 pr-4 py-2.5 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-slate-900 dark:text-white focus:bg-white dark:focus:bg-slate-800 focus:outline-hidden focus:ring-2 focus:ring-blue-500 text-sm cursor-pointer"
+                />
+                <Clock className="w-4 h-4 text-slate-400 absolute left-3.5 top-3 pointer-events-none" />
+              </div>
             </div>
           </div>
 

@@ -17,6 +17,7 @@ interface SupabaseTaskRow {
   category: string
   priority: string
   due_date: string | null
+  due_time: string | null
   completed: boolean
   created_at: string
 }
@@ -29,6 +30,7 @@ function mapRowToTask(row: SupabaseTaskRow): Task {
     category: row.category as Task['category'],
     priority: row.priority as Task['priority'],
     dueDate: row.due_date || '',
+    dueTime: row.due_time || undefined,
     completed: row.completed,
     createdAt: row.created_at,
   }
@@ -75,6 +77,7 @@ class SupabaseTaskService implements TaskStorageService {
       category: data.category,
       priority: data.priority,
       due_date: data.dueDate || null,
+      due_time: data.dueTime || null,
       completed: data.completed ?? false,
     }
 
@@ -102,6 +105,7 @@ class SupabaseTaskService implements TaskStorageService {
     if (updates.category !== undefined) payload.category = updates.category
     if (updates.priority !== undefined) payload.priority = updates.priority
     if (updates.dueDate !== undefined) payload.due_date = updates.dueDate || null
+    if (updates.dueTime !== undefined) payload.due_time = updates.dueTime || null
     if (updates.completed !== undefined) payload.completed = updates.completed
 
     const { data, error } = await supabase

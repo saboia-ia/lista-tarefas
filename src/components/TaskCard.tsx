@@ -1,5 +1,5 @@
 import React from 'react'
-import { Calendar, Trash2, Edit3, Check } from 'lucide-react'
+import { Calendar, Clock, Trash2, Edit3, Check } from 'lucide-react'
 import type { Task } from '../types/task'
 import { CategoryBadge, PriorityBadge } from './Badges'
 
@@ -62,7 +62,7 @@ export const TaskCard: React.FC<TaskCardProps> = ({ task, onToggle, onDelete, on
           <CategoryBadge category={task.category} />
           <PriorityBadge priority={task.priority} />
 
-          {/* Data de Vencimento com Ícone */}
+          {/* Data e Horário de Vencimento com Ícone */}
           <div
             className={`inline-flex items-center gap-1.5 text-xs font-medium px-2 py-0.5 rounded-md ${
               isOverdue()
@@ -73,6 +73,13 @@ export const TaskCard: React.FC<TaskCardProps> = ({ task, onToggle, onDelete, on
           >
             <Calendar className="w-3.5 h-3.5" />
             <span>{formatDueDate(task.dueDate)}</span>
+            {task.dueTime && (
+              <>
+                <span className="opacity-40">•</span>
+                <Clock className="w-3.5 h-3.5" />
+                <span>{task.dueTime}</span>
+              </>
+            )}
           </div>
         </div>
 
